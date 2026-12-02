@@ -6,13 +6,15 @@ HEADERS = {
     "User-Agent": "gem - github.com/mhiillos/gem"
     }
 
+TIMEOUT = (5,30)
+
 # Fetches the latest price information for every item, or for a single item given by ID.
 def get_latest_prices(id = None):
   url = f"{BASE_URL}/latest"
   params = {
     "id": id
   }
-  response = requests.get(url, headers=HEADERS, params=params)
+  response = requests.get(url, headers=HEADERS, params=params, timeout=TIMEOUT)
   response.raise_for_status()
   return response.json()
 
@@ -22,14 +24,14 @@ def get_1h(timestamp = None):
   params = {
       "timestamp": timestamp
   }
-  response = requests.get(url, headers=HEADERS, params=params)
+  response = requests.get(url, headers=HEADERS, params=params, timeout=TIMEOUT)
   response.raise_for_status()
   return response.json()
 
 # Fetches list of objects mapping the ID with name and other information.
 def get_mapping():
   url = f"{BASE_URL}/mapping"
-  response = requests.get(url, headers=HEADERS)
+  response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
   response.raise_for_status()
   return response.json()
 
@@ -40,6 +42,6 @@ def get_timeseries(id, timestep):
       "id": id,
       "timestep": timestep
       }
-  response = requests.get(url, headers=HEADERS, params=params)
+  response = requests.get(url, headers=HEADERS, params=params, timeout=TIMEOUT)
   response.raise_for_status()
   return response.json()

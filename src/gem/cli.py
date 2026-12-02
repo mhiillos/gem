@@ -10,17 +10,18 @@ from gem.backfill import backfill
 
 HELP = """Commands:
 
-gem analyze <query>:   Runs an SQL query from gem/sql/
-gem update:            Fetches a snapshot and updates the database with latest item data
-gem graph <item_name>: Provides price data plots of item lows and highs
-gem help:              Displays this help string"""
+gem analyze <query>:     Runs an SQL query from gem/sql/
+gem backfill [--force]:  Loads new archived files into the database (--force reloads all)
+gem update:              Fetches a snapshot and updates the database with latest item data
+gem graph <item_name>:   Provides price data plots of item lows and highs
+gem help:                Displays this help string"""
 
-def main():
+def main(argv=None):
   parser = argparse.ArgumentParser()
   parser.add_argument("command", nargs="?", default="help")
   parser.add_argument("argument", nargs="*")
   parser.add_argument("--force", action="store_true")
-  args = parser.parse_args()
+  args = parser.parse_args(argv)
 
   # Check environment variable is set to access database
   if not os.environ.get("DB_URL"):
@@ -33,6 +34,9 @@ def main():
         print(HELP)
 
       case "analyze":
+        if not args.argument:
+          print(HELP)
+          return 1
         query = args.argument[0]
         try:
           rows, headers = run_query(query)
@@ -42,16 +46,27 @@ def main():
           return 1
 
       case "update":
-          fetch_1h()
-          fetch_mapping()
-          backfill()
+        fetch_1h_res = fetch_1h()
+        fetch_mapping_res = fetch_mapping()
+        backfill()
+
+        if fetch_1h_res is None or fetch_mapping_res is None:
+          return 1
 
       case "graph":
+        if not args.argument:
+          print(HELP)
+          return 1
         item_name = args.argument[0]
         graph(item_name)
 
       case "backfill":
         backfill(args.force)
+
+      case _:
+        print(f"[gem] unknown command: {args.command}")
+        print(HELP)
+        return 1
 
   except psycopg.ProgrammingError as e:
     print(f"[gem] database configuration/query error: {e}")
