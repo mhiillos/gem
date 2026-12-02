@@ -3,18 +3,16 @@
 # data/raw/prices_1h/ into raw.prices_1h.
 
 import json
-from pathlib import Path
+from gem import settings
 from gem.db.loader import load_items
 from gem.db.queries import latest_price_source
 from gem.ingestion.fetch_mapping import latest_archived
 from gem.transform.run_pipeline import run_pipeline
 from gem.transform.transform import flatten_items
 
-RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
-
 def backfill(force=False, raw_path=None):
   if raw_path is None:
-    raw_path = RAW_DIR
+    raw_path = settings.RAW_DIR
   prices_path = raw_path / "prices_1h"
   items_path = raw_path / "items"
 

@@ -1,14 +1,13 @@
 from datetime import UTC, datetime, timedelta
 import json
-from pathlib import Path
 import sys
+from gem import settings
 from gem.ingestion.ge_client import get_1h
 
 # Saves raw json data, and attaches the timestamp to it
 def save_raw(data, prices_path=None):
-  base_path = Path(__file__).resolve().parents[3]
   if prices_path is None:
-    prices_path = base_path / "data" / "raw" / "prices_1h"
+    prices_path = settings.RAW_DIR / "prices_1h"
   timestamp = datetime.now(UTC)
   date_path = timestamp.strftime("%Y-%m-%d")
   fname = timestamp.strftime("%Y-%m-%dT%H:%M:%SZ")

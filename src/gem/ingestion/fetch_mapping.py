@@ -1,10 +1,10 @@
 from datetime import UTC, datetime
 import json
-from pathlib import Path
 import sys
+from gem import settings
 from gem.ingestion.ge_client import get_mapping
 
-ITEMS_DIR = Path(__file__).resolve().parents[3] / "data" / "raw" / "items"
+ITEMS_DIR = settings.RAW_DIR / "items"
 
 # The API does not return items in a stable order
 def normalise(mapping):
